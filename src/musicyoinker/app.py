@@ -44,11 +44,13 @@ def _build_fallback_stylesheet(palette: QPalette) -> str:
 
     border = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.16)
     border_strong = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.28)
+    border_disabled = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.09)
     btn_bg = btn.lighter(118).name() if is_dark else btn.name()
     btn_hover = btn.lighter(132).name() if is_dark else btn.darker(106).name()
     btn_pressed = btn.darker(110).name() if is_dark else btn.darker(114).name()
-    btn_disabled_bg = _rgba(btn, 0.45)
-    disabled_text = _rgba(text, 0.45)
+    btn_disabled_bg = _rgba(btn, 0.35)
+    input_disabled_bg = _rgba(base, 0.42)
+    disabled_text = _rgba(text, 0.38)
     header_bg = win.lighter(122).name() if is_dark else win.darker(106).name()
     track_bg = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.14)
     scroll_handle = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.25)
@@ -72,7 +74,7 @@ QPushButton {{
     color: {btn_text.name()};
     border: 1px solid {border_strong};
     border-radius: 5px;
-    padding: 5px 12px;
+    padding: 4px 10px;
     min-height: 18px;
 }}
 QPushButton:hover {{
@@ -85,9 +87,9 @@ QPushButton:pressed {{
 QPushButton:disabled {{
     background-color: {btn_disabled_bg};
     color: {disabled_text};
-    border-color: {border};
+    border-color: {border_disabled};
 }}
-QLineEdit, QComboBox, QSpinBox {{
+QLineEdit, QSpinBox {{
     background-color: {base.name()};
     color: {text.name()};
     border: 1px solid {border_strong};
@@ -95,12 +97,62 @@ QLineEdit, QComboBox, QSpinBox {{
     padding: 4px 8px;
     min-height: 18px;
 }}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{
+QLineEdit:focus, QSpinBox:focus {{
     border-color: {highlight.name()};
 }}
-QComboBox::drop-down {{
-    border: none;
-    width: 22px;
+QLineEdit:disabled, QSpinBox:disabled {{
+    background-color: {input_disabled_bg};
+    color: {disabled_text};
+    border-color: {border_disabled};
+}}
+QComboBox {{
+    background-color: {btn_bg};
+    color: {btn_text.name()};
+    border: 1px solid {border_strong};
+    border-radius: 5px;
+    padding: 4px 8px;
+    min-height: 18px;
+}}
+QComboBox:hover {{
+    background-color: {btn_hover};
+    border-color: {highlight.name()};
+}}
+QComboBox:focus {{
+    border-color: {highlight.name()};
+}}
+QComboBox:disabled {{
+    background-color: {btn_disabled_bg};
+    color: {disabled_text};
+    border-color: {border_disabled};
+}}
+QComboBox QAbstractItemView {{
+    background-color: {base.name()};
+    color: {text.name()};
+    border: 1px solid {border_strong};
+    selection-background-color: {highlight.name()};
+    selection-color: {hl_text.name()};
+    outline: 0;
+}}
+QRadioButton::indicator {{
+    width: 14px;
+    height: 14px;
+    border-radius: 8px;
+    border: 1px solid {border_strong};
+    background-color: {base.name()};
+}}
+QRadioButton::indicator:hover {{
+    border-color: {highlight.name()};
+}}
+QRadioButton::indicator:checked {{
+    width: 8px;
+    height: 8px;
+    border-radius: 8px;
+    border: 4px solid {highlight.name()};
+    background-color: {hl_text.name()};
+}}
+QRadioButton::indicator:disabled {{
+    border-color: {border_disabled};
+    background-color: {input_disabled_bg};
 }}
 QTreeView, QTreeWidget, QPlainTextEdit {{
     background-color: {base.name()};

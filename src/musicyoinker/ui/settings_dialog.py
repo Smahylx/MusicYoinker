@@ -58,7 +58,7 @@ class SettingsDialog(QDialog):
         )
 
         self.setWindowTitle("MusicYoinker Settings")
-        self.setMinimumWidth(600)
+        self.setMinimumWidth(650)
 
         root = QVBoxLayout(self)
         root.addWidget(self._build_audio_cover_group())
