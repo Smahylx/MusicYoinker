@@ -64,7 +64,7 @@ def _normalize_stem(stem: str) -> str:
 
 
 def _normalize_base_title(text: str) -> str:
-    """Normalize title with trailing parenthetical/bracket tags removed (e.g. '(HardTekk)')."""
+    """Normalize title with trailing parenthetical/bracket tags removed (e.g. '(Remix)')."""
     return sanitize_filename(strip_trailing_tags(text), fallback="").lower()
 
 
@@ -145,7 +145,7 @@ def compare_playlist(
                 if found is not None:
                     return found
 
-        # 4. Fallback for recovered/variant filenames with trailing tags like "(HARDTEKK)".
+        # 4. Fallback for recovered/variant filenames with trailing tags like "(Remix)".
         base_title = _normalize_base_title(title)
         if base_title and base_title in by_base_title:
             found = _claim_first_unused(by_base_title[base_title])

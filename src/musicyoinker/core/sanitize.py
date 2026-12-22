@@ -41,7 +41,7 @@ def sanitize_filename(name: str, max_length: int = 180, fallback: str = "Untitle
 
 
 def strip_trailing_tags(text: str) -> str:
-    """Strip trailing parenthetical/bracket tags such as '(HardTekk)' or '[Official Audio]'."""
+    """Strip trailing parenthetical/bracket tags such as '(Remix)' or '[Official Audio]'."""
     return _TRAILING_TAGS_RE.sub("", text or "").strip()
 
 

@@ -279,11 +279,11 @@ class TestSyncEngine(unittest.TestCase):
                 target_dir=str(music_dir),
                 cookies=CookieSettings(mode="browser", browser="brave"),
             )
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLTEKK")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLDEMO")
             fake_meta = PlaylistMetadata(
-                title="TEKK",
+                title="ElectronicMix",
                 tracks=[
-                    RemoteTrack("vid_web_fix", "Riverside", "https://www.youtube.com/watch?v=vid_web_fix"),
+                    RemoteTrack("vid_web_fix", "Solar Drift", "https://www.youtube.com/watch?v=vid_web_fix"),
                     RemoteTrack("vid_nocookie_fix", "Public Track", "https://www.youtube.com/watch?v=vid_nocookie_fix"),
                 ],
             )
@@ -335,31 +335,31 @@ class TestSyncEngine(unittest.TestCase):
 
     def test_find_verified_search_match_strict_validation(self) -> None:
         orig = RemoteTrack(
-            video_id="iIUWr-K8FDc",
-            title="Retsen Detsen",
-            url="https://www.youtube.com/watch?v=iIUWr-K8FDc",
-            uploader="Woebn - Topic",
+            video_id="vid_dead_01",
+            title="Neon Horizon",
+            url="https://www.youtube.com/watch?v=vid_dead_01",
+            uploader="SampleArtist - Topic",
             duration=150.0,
         )
 
         # Rejects: slowed+reverb, 1 hour loop, wrong artist, wrong duration, missing title words, same dead ID.
         bad_candidates = [
-            RemoteTrack("iIUWr-K8FDc", "Retsen Detsen", "https://www.youtube.com/watch?v=iIUWr-K8FDc", "Woebn - Topic", 150.0),
-            RemoteTrack("bad_slowed", "Woebn - Retsen Detsen (Slowed + Reverb)", "https://www.youtube.com/watch?v=bad_slowed", "Slowed Channel", 152.0),
-            RemoteTrack("bad_loop", "Woebn - Retsen Detsen (1 Hour)", "https://www.youtube.com/watch?v=bad_loop", "Woebn", 3600.0),
-            RemoteTrack("bad_artist", "Retsen Detsen", "https://www.youtube.com/watch?v=bad_artist", "Some Random DJ", 150.0),
-            RemoteTrack("bad_dur", "Woebn - Retsen Detsen", "https://www.youtube.com/watch?v=bad_dur", "Woebn", 40.0),
-            RemoteTrack("bad_title", "Woebn - Different Track", "https://www.youtube.com/watch?v=bad_title", "Woebn - Topic", 150.0),
+            RemoteTrack("vid_dead_01", "Neon Horizon", "https://www.youtube.com/watch?v=vid_dead_01", "SampleArtist - Topic", 150.0),
+            RemoteTrack("bad_slowed", "SampleArtist - Neon Horizon (Slowed + Reverb)", "https://www.youtube.com/watch?v=bad_slowed", "Slowed Channel", 152.0),
+            RemoteTrack("bad_loop", "SampleArtist - Neon Horizon (1 Hour)", "https://www.youtube.com/watch?v=bad_loop", "SampleArtist", 3600.0),
+            RemoteTrack("bad_artist", "Neon Horizon", "https://www.youtube.com/watch?v=bad_artist", "Some Random DJ", 150.0),
+            RemoteTrack("bad_dur", "SampleArtist - Neon Horizon", "https://www.youtube.com/watch?v=bad_dur", "SampleArtist", 40.0),
+            RemoteTrack("bad_title", "SampleArtist - Different Track", "https://www.youtube.com/watch?v=bad_title", "SampleArtist - Topic", 150.0),
         ]
         self.assertIsNone(find_verified_search_match(orig, bad_candidates))
 
         # Accepts exact verified match and prefers official Topic channel over re-upload.
-        good_reupload = RemoteTrack("good_reup", "Woebn - Retsen Detsen (HardTekk)", "https://www.youtube.com/watch?v=good_reup", "Tekk Archive", 151.0)
-        good_topic = RemoteTrack("hpZSUAn_xus", "Retsen Detsen", "https://www.youtube.com/watch?v=hpZSUAn_xus", "Woebn - Topic", 150.0)
+        good_reupload = RemoteTrack("good_reup", "SampleArtist - Neon Horizon (Club Edit)", "https://www.youtube.com/watch?v=good_reup", "Music Archive", 151.0)
+        good_topic = RemoteTrack("vid_match_02", "Neon Horizon", "https://www.youtube.com/watch?v=vid_match_02", "SampleArtist - Topic", 150.0)
         best = find_verified_search_match(orig, [*bad_candidates, good_reupload, good_topic])
         self.assertIsNotNone(best)
         assert best is not None
-        self.assertEqual(best.video_id, "hpZSUAn_xus")
+        self.assertEqual(best.video_id, "vid_match_02")
 
     def test_verified_search_fallback_downloads_verified_and_rejects_unverified(self) -> None:
         ffmpeg_bin = shutil.which("ffmpeg")
@@ -370,32 +370,32 @@ class TestSyncEngine(unittest.TestCase):
             music_dir = Path(tmp) / "Music"
             music_dir.mkdir()
             config = AppConfig(target_dir=str(music_dir), enable_search_fallback=True)
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLTEKK")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLDEMO")
             fake_meta = PlaylistMetadata(
-                title="TEKK",
+                title="ElectronicMix",
                 tracks=[
-                    RemoteTrack("dead_good", "Retsen Detsen", "https://www.youtube.com/watch?v=dead_good", "Woebn - Topic", 150.0),
-                    RemoteTrack("dead_nomatch", "Winter In Berlin", "https://www.youtube.com/watch?v=dead_nomatch", "Tekk Artist - Topic", 180.0),
+                    RemoteTrack("dead_good", "Neon Horizon", "https://www.youtube.com/watch?v=dead_good", "SampleArtist - Topic", 150.0),
+                    RemoteTrack("dead_nomatch", "Midnight City", "https://www.youtube.com/watch?v=dead_nomatch", "Demo Artist - Topic", 180.0),
                 ],
             )
 
             def fake_fetch(url: str, yt_dlp_path: Path, cookies=None, timeout: int = 60, cancel_event=None):
                 if url == playlist.url:
                     return fake_meta
-                if "Retsen Detsen" in url:
+                if "Neon Horizon" in url:
                     return PlaylistMetadata(
                         title="search",
                         tracks=[
-                            RemoteTrack("bad_live", "Woebn - Retsen Detsen (Live)", "https://www.youtube.com/watch?v=bad_live", "Woebn", 150.0),
-                            RemoteTrack("hpZSUAn_xus", "Retsen Detsen", "https://www.youtube.com/watch?v=hpZSUAn_xus", "Woebn - Topic", 150.0),
+                            RemoteTrack("bad_live", "SampleArtist - Neon Horizon (Live)", "https://www.youtube.com/watch?v=bad_live", "SampleArtist", 150.0),
+                            RemoteTrack("vid_match_02", "Neon Horizon", "https://www.youtube.com/watch?v=vid_match_02", "SampleArtist - Topic", 150.0),
                         ],
                     )
-                if "Winter In Berlin" in url:
+                if "Midnight City" in url:
                     # Only a slowed version exists -> must be rejected rather than downloading wrong track!
                     return PlaylistMetadata(
                         title="search",
                         tracks=[
-                            RemoteTrack("wrong_slowed", "Tekk Artist - Winter In Berlin (Slowed)", "https://www.youtube.com/watch?v=wrong_slowed", "Slowed", 210.0),
+                            RemoteTrack("wrong_slowed", "Demo Artist - Midnight City (Slowed)", "https://www.youtube.com/watch?v=wrong_slowed", "Slowed", 210.0),
                         ],
                     )
                 return PlaylistMetadata(title="empty", tracks=[])
@@ -408,14 +408,14 @@ class TestSyncEngine(unittest.TestCase):
                 if "dead_good" in target or "dead_nomatch" in target:
                     return 1, "", "ERROR: [youtube] Video unavailable."
 
-                if "hpZSUAn_xus" in target:
+                if "vid_match_02" in target:
                     _make_real_mp3(staging_dir / "track.mp3")
                     (staging_dir / "track.info.json").write_text(
-                        json.dumps({"id": "hpZSUAn_xus", "title": "Retsen Detsen", "artist": "Woebn", "extractor_key": "Youtube"}),
+                        json.dumps({"id": "vid_match_02", "title": "Neon Horizon", "artist": "SampleArtist", "extractor_key": "Youtube"}),
                         encoding="utf-8",
                     )
                     with staged_archive.open("a", encoding="utf-8") as handle:
-                        handle.write("youtube hpZSUAn_xus\n")
+                        handle.write("youtube vid_match_02\n")
                     return 0, "", ""
                 return 1, "", "Unexpected target"
 
@@ -435,7 +435,7 @@ class TestSyncEngine(unittest.TestCase):
             self.assertEqual(len(res.failed), 1)
             self.assertEqual(res.failed[0].video_id, "dead_nomatch")
             archive_lines = (res.folder_path / "archive.txt").read_text(encoding="utf-8").splitlines()
-            self.assertIn("youtube hpZSUAn_xus", archive_lines)
+            self.assertIn("youtube vid_match_02", archive_lines)
             self.assertIn("youtube dead_good", archive_lines)
             self.assertNotIn("youtube dead_nomatch", archive_lines)
 
@@ -448,10 +448,10 @@ class TestSyncEngine(unittest.TestCase):
             music_dir = Path(tmp) / "Music"
             music_dir.mkdir()
             config = AppConfig(target_dir=str(music_dir), enable_search_fallback=False)
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLNOSEARCH")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLNOSEARCH")
             fake_meta = PlaylistMetadata(
-                title="TEKK",
-                tracks=[RemoteTrack("dead_track", "Retsen Detsen", "https://www.youtube.com/watch?v=dead_track", "Woebn - Topic", 150.0)],
+                title="ElectronicMix",
+                tracks=[RemoteTrack("dead_track", "Neon Horizon", "https://www.youtube.com/watch?v=dead_track", "SampleArtist - Topic", 150.0)],
             )
 
             with (
@@ -480,7 +480,7 @@ class TestSyncEngine(unittest.TestCase):
             music_dir = Path(tmp) / "Music"
             music_dir.mkdir()
             config = AppConfig(target_dir=str(music_dir))
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLRO")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLRO")
 
             with mock.patch(
                 "musicyoinker.core.sync.Path.write_bytes",

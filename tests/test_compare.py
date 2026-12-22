@@ -78,36 +78,36 @@ class TestCompare(unittest.TestCase):
     def test_compare_matches_recovered_parenthetical_variant_titles(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             music_dir = Path(tmp) / "Music"
-            pl_dir = music_dir / "TEKK"
+            pl_dir = music_dir / "ElectronicMix"
             pl_dir.mkdir(parents=True)
-            (pl_dir / "archive.txt").write_text("youtube Va38hV_yjZw\nyoutube live123\n", encoding="utf-8")
-            (pl_dir / "WINTER IN BERLIN (HARDTEKK).mp3").write_bytes(b"mp3")
+            (pl_dir / "archive.txt").write_text("youtube vid_demo_01\nyoutube live123\n", encoding="utf-8")
+            (pl_dir / "MIDNIGHT CITY (REMIX).mp3").write_bytes(b"mp3")
 
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLTEKK")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLDEMO")
             remote = PlaylistMetadata(
-                title="TEKK",
-                tracks=[RemoteTrack("Va38hV_yjZw", "Winter In Berlin", "https://www.youtube.com/watch?v=Va38hV_yjZw")],
+                title="ElectronicMix",
+                tracks=[RemoteTrack("vid_demo_01", "Midnight City", "https://www.youtube.com/watch?v=vid_demo_01")],
             )
             comp = compare_playlist(playlist=playlist, target_dir=music_dir, remote_meta=remote)
             self.assertEqual(len(comp.in_both), 1)
             self.assertEqual(comp.in_both[0].match_source, "archive+file")
-            self.assertEqual(comp.in_both[0].local_file, pl_dir / "WINTER IN BERLIN (HARDTEKK).mp3")
+            self.assertEqual(comp.in_both[0].local_file, pl_dir / "MIDNIGHT CITY (REMIX).mp3")
             self.assertEqual(len(comp.local_only), 0)
 
     def test_compare_labels_duplicate_playlist_entries_clearly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             music_dir = Path(tmp) / "Music"
-            pl_dir = music_dir / "TEKK"
+            pl_dir = music_dir / "ElectronicMix"
             pl_dir.mkdir(parents=True)
-            (pl_dir / "archive.txt").write_text("youtube bq3nOW_Q0hc\n", encoding="utf-8")
-            (pl_dir / "if u think i'm pretty.mp3").write_bytes(b"mp3")
+            (pl_dir / "archive.txt").write_text("youtube vid_dup_01\n", encoding="utf-8")
+            (pl_dir / "Sample Track.mp3").write_bytes(b"mp3")
 
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLTEKK")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLDEMO")
             remote = PlaylistMetadata(
-                title="TEKK",
+                title="ElectronicMix",
                 tracks=[
-                    RemoteTrack("bq3nOW_Q0hc", "if u think i'm pretty", "https://www.youtube.com/watch?v=bq3nOW_Q0hc"),
-                    RemoteTrack("bq3nOW_Q0hc", "if u think i'm pretty", "https://www.youtube.com/watch?v=bq3nOW_Q0hc"),
+                    RemoteTrack("vid_dup_01", "Sample Track", "https://www.youtube.com/watch?v=vid_dup_01"),
+                    RemoteTrack("vid_dup_01", "Sample Track", "https://www.youtube.com/watch?v=vid_dup_01"),
                 ],
             )
             comp = compare_playlist(playlist=playlist, target_dir=music_dir, remote_meta=remote)
@@ -116,14 +116,14 @@ class TestCompare(unittest.TestCase):
     def test_compare_supports_folder_override_for_renamed_folder(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             music_dir = Path(tmp) / "Music"
-            renamed = music_dir / "OldTekkFolder"
+            renamed = music_dir / "RenamedMixFolder"
             renamed.mkdir(parents=True)
-            (renamed / "Retsen Detsen.mp3").write_bytes(b"mp3")
+            (renamed / "Neon Horizon.mp3").write_bytes(b"mp3")
 
-            playlist = PlaylistEntry(name="TEKK", url="https://music.youtube.com/playlist?list=PLTEKK")
+            playlist = PlaylistEntry(name="ElectronicMix", url="https://music.youtube.com/playlist?list=PLDEMO")
             remote = PlaylistMetadata(
-                title="TEKK",
-                tracks=[RemoteTrack("id1", "Retsen Detsen", "https://www.youtube.com/watch?v=id1")],
+                title="ElectronicMix",
+                tracks=[RemoteTrack("id1", "Neon Horizon", "https://www.youtube.com/watch?v=id1")],
             )
             comp = compare_playlist(
                 playlist=playlist,
