@@ -16,6 +16,7 @@ jobs:
   build-appimage:
     name: Build Linux AppImage (x86_64)
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -27,18 +28,15 @@ jobs:
           python-version: "3.12"
 
       - name: Install build and Qt6 runtime dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            curl \
-            desktop-file-utils \
-            ffmpeg \
-            libdbus-1-3 \
-            libegl1 \
-            libfontconfig1 \
-            libgl1 \
-            libxcb-cursor0 \
-            libxkbcommon0
+          PKGS=(curl desktop-file-utils libdbus-1-3 libegl1 libfontconfig1 libgl1 libxcb-cursor0 libxkbcommon0)
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            PKGS+=(ffmpeg)
+          fi
+          sudo apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::Retries=3 install -y --no-install-recommends "${PKGS[@]}"
 
       - name: Install MusicYoinker and PyInstaller
         run: |
