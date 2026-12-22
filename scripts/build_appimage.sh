@@ -125,7 +125,6 @@ cat > "${APP_DIR}/usr/share/metainfo/${APP_ID}.appdata.xml" << EOF
   <launchable type="desktop-id">${APP_ID}.desktop</launchable>
   <url type="homepage">https://github.com/Smahylx/MusicYoinker</url>
   <url type="bugtracker">https://github.com/Smahylx/MusicYoinker/issues</url>
-  <url type="vcs-browser">https://github.com/Smahylx/MusicYoinker</url>
   <developer_name>Smahylx</developer_name>
   <provides>
     <binary>musicyoinker</binary>
