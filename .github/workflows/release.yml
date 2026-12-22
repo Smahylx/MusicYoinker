@@ -69,19 +69,17 @@ jobs:
         env:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            RELEASE_TAG="${GITHUB_REF_NAME}"
-            VERSION="${RELEASE_TAG#v}"
-          elif [[ -n "${INPUT_TAG}" ]]; then
-            RELEASE_TAG="${INPUT_TAG}"
-            VERSION="${RELEASE_TAG#v}"
+          if [[ -n "${INPUT_TAG}" ]]; then
+            VERSION="$(printf '%s' "${INPUT_TAG}" | sed -E 's/^[vV._-]+//')"
+            RELEASE_TAG="v${VERSION}"
           else
             RELEASE_TAG=""
             VERSION="$(python -c 'from musicyoinker import __version__; print(__version__)')"
+            VERSION="$(printf '%s' "${VERSION}" | sed -E 's/^[vV._-]+//')"
           fi
           echo "release_tag=${RELEASE_TAG}" >> "${GITHUB_OUTPUT}"
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
-          echo "Building version=${VERSION} (release_tag=${RELEASE_TAG:-none})"
+          echo "Building version=v${VERSION} (release_tag=${RELEASE_TAG:-none})"
 
       - name: Download appimagetool
         run: |
@@ -103,14 +101,14 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          "./MusicYoinker-${VERSION}-x86_64.AppImage" --version
-          sha256sum -c "MusicYoinker-${VERSION}-x86_64.AppImage.sha256"
+          "./MusicYoinker-v${VERSION}-x86_64.AppImage" --version
+          sha256sum -c "MusicYoinker-v${VERSION}-x86_64.AppImage.sha256"
         working-directory: dist
 
       - name: Upload AppImage build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MusicYoinker-${{ steps.meta.outputs.version }}-x86_64-AppImage
+          name: MusicYoinker-v${{ steps.meta.outputs.version }}-x86_64-AppImage
           path: |
             dist/MusicYoinker-*-x86_64.AppImage
             dist/MusicYoinker-*-x86_64.AppImage.sha256

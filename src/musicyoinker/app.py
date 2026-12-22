@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import logging
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from PySide6.QtGui import QColor, QIcon, QPalette
@@ -24,6 +27,41 @@ def get_app_icon_path() -> Path:
         if frozen_path.is_file():
             return frozen_path
     return Path(__file__).resolve().parent / "assets" / "musicyoinker.svg"
+
+
+def _write_chevron_svgs(color: str, disabled_color: str) -> dict[str, str]:
+    """Generate tiny palette-matched Breeze-style chevron SVGs in a temp dir cleaned up on exit."""
+    icon_dir = Path(tempfile.mkdtemp(prefix="musicyoinker_ui_"))
+    atexit.register(shutil.rmtree, icon_dir, True)
+
+    svgs = {
+        "down": (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+            f'<path d="M4 6 L8 10 L12 6" fill="none" stroke="{color}" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        ),
+        "down_disabled": (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+            f'<path d="M4 6 L8 10 L12 6" fill="none" stroke="{disabled_color}" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        ),
+        "up": (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+            f'<path d="M4 10 L8 6 L12 10" fill="none" stroke="{color}" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        ),
+        "up_disabled": (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">'
+            f'<path d="M4 10 L8 6 L12 10" fill="none" stroke="{disabled_color}" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        ),
+    }
+    paths: dict[str, str] = {}
+    for key, content in svgs.items():
+        path = icon_dir / f"{key}.svg"
+        path.write_text(content, encoding="utf-8")
+        paths[key] = path.as_posix()
+    return paths
 
 
 def _build_fallback_stylesheet(palette: QPalette) -> str:
@@ -55,6 +93,11 @@ def _build_fallback_stylesheet(palette: QPalette) -> str:
     track_bg = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.14)
     scroll_handle = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.25)
     scroll_hover = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.40)
+
+    chevrons = _write_chevron_svgs(
+        color=btn_text.name(),
+        disabled_color=QColor(135, 140, 145).name() if is_dark else QColor(160, 165, 170).name(),
+    )
 
     return f"""
 QGroupBox {{
@@ -105,12 +148,41 @@ QLineEdit:disabled, QSpinBox:disabled {{
     color: {disabled_text};
     border-color: {border_disabled};
 }}
+QSpinBox::up-button, QSpinBox::down-button {{
+    subcontrol-origin: border;
+    width: 20px;
+    border: none;
+    background: transparent;
+}}
+QSpinBox::up-button {{
+    subcontrol-position: top right;
+}}
+QSpinBox::down-button {{
+    subcontrol-position: bottom right;
+}}
+QSpinBox::up-arrow {{
+    image: url("{chevrons["up"]}");
+    width: 10px;
+    height: 10px;
+}}
+QSpinBox::up-arrow:disabled {{
+    image: url("{chevrons["up_disabled"]}");
+}}
+QSpinBox::down-arrow {{
+    image: url("{chevrons["down"]}");
+    width: 10px;
+    height: 10px;
+}}
+QSpinBox::down-arrow:disabled {{
+    image: url("{chevrons["down_disabled"]}");
+}}
 QComboBox {{
+    combobox-popup: 0;
     background-color: {btn_bg};
     color: {btn_text.name()};
     border: 1px solid {border_strong};
-    border-radius: 5px;
-    padding: 4px 8px;
+    border-radius: 6px;
+    padding: 4px 26px 4px 8px;
     min-height: 18px;
 }}
 QComboBox:hover {{
@@ -125,13 +197,41 @@ QComboBox:disabled {{
     color: {disabled_text};
     border-color: {border_disabled};
 }}
+QComboBox::drop-down {{
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+    border: none;
+    background: transparent;
+}}
+QComboBox::down-arrow {{
+    image: url("{chevrons["down"]}");
+    width: 12px;
+    height: 12px;
+}}
+QComboBox::down-arrow:disabled {{
+    image: url("{chevrons["down_disabled"]}");
+}}
 QComboBox QAbstractItemView {{
     background-color: {base.name()};
     color: {text.name()};
     border: 1px solid {border_strong};
+    border-radius: 8px;
+    padding: 4px;
     selection-background-color: {highlight.name()};
     selection-color: {hl_text.name()};
     outline: 0;
+}}
+QComboBox QAbstractItemView::item {{
+    padding: 5px 10px;
+    border-radius: 6px;
+    min-height: 20px;
+}}
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:hover {{
+    background-color: {highlight.name()};
+    color: {hl_text.name()};
+    border-radius: 6px;
 }}
 QRadioButton::indicator {{
     width: 14px;

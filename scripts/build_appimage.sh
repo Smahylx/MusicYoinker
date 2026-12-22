@@ -17,6 +17,9 @@ if [[ -z "${VERSION:-}" ]]; then
     VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "${ROOT_DIR}/src/musicyoinker/__init__.py" | head -n 1)"
     VERSION="${VERSION:-0.1.1}"
 fi
+# Normalize version to bare semver (e.g. "v.0.1.1" or "v0.1.1" -> "0.1.1").
+VERSION="$(printf '%s' "${VERSION}" | sed -E 's/^[vV._-]+//')"
+DISPLAY_VERSION="v${VERSION}"
 
 command -v pyinstaller >/dev/null 2>&1 || {
     echo "Error: pyinstaller is not installed (pip install pyinstaller)." >&2
@@ -73,7 +76,7 @@ Exec=musicyoinker
 Icon=musicyoinker
 Categories=AudioVideo;Audio;
 Terminal=false
-X-AppImage-Version=${VERSION}
+X-AppImage-Version=${DISPLAY_VERSION}
 EOF
 cp "${APP_DIR}/${APP_ID}.desktop" "${APP_DIR}/usr/share/applications/${APP_ID}.desktop"
 
@@ -136,7 +139,7 @@ cat > "${APP_DIR}/usr/share/metainfo/${APP_ID}.appdata.xml" << EOF
 </component>
 EOF
 
-OUTPUT_NAME="MusicYoinker-${VERSION}-${ARCH}.AppImage"
+OUTPUT_NAME="MusicYoinker-${DISPLAY_VERSION}-${ARCH}.AppImage"
 OUTPUT_PATH="${DIST_DIR}/${OUTPUT_NAME}"
 UPDATE_INFO="gh-releases-zsync|Smahylx|MusicYoinker|latest|MusicYoinker-*-${ARCH}.AppImage.zsync"
 
