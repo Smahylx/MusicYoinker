@@ -44,7 +44,7 @@ class TestConfig(unittest.TestCase):
                 ],
                 cookies=CookieSettings(mode="browser", browser="brave", browser_profile="Default"),
                 cover_resolution=600,
-                mp3_bitrate_kbps=320,
+                mp3_bitrate_kbps=256,
                 playlist_format="m3u8",
                 playlist_placement="top_level",
                 top_level_playlists_dir="/media/user/Y1/Playlists",

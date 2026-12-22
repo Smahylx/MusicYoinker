@@ -24,7 +24,7 @@ SUPPORTED_BROWSERS: tuple[str, ...] = (
     "vivaldi",
     "opera",
 )
-SUPPORTED_BITRATES: tuple[int, ...] = (48, 128, 192, 256, 320)
+SUPPORTED_BITRATES: tuple[int, ...] = (48, 128, 256)
 COVER_RESOLUTION_PRESETS: tuple[int, ...] = (300, 600, 1000)
 
 

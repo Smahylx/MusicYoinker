@@ -65,8 +65,8 @@ class TestSyncEngine(unittest.TestCase):
 
             config = AppConfig(
                 target_dir=str(music_dir),
-                cover_resolution=500,
-                mp3_bitrate_kbps=192,
+                cover_resolution=600,
+                mp3_bitrate_kbps=128,
                 playlist_format="m3u8",
                 playlist_placement="subfolder",
             )
