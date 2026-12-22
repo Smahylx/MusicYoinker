@@ -31,7 +31,22 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          PKGS=(curl desktop-file-utils libdbus-1-3 libegl1 libfontconfig1 libgl1 libxcb-cursor0 libxkbcommon0)
+          PKGS=(
+            appstream
+            curl
+            desktop-file-utils
+            libdbus-1-3
+            libegl1
+            libfontconfig1
+            libgl1
+            libxcb-cursor0
+            libxcb-icccm4
+            libxcb-keysyms1
+            libxcb-xkb1
+            libxkbcommon0
+            libxkbcommon-x11-0
+            zsync
+          )
           if ! command -v ffmpeg >/dev/null 2>&1; then
             PKGS+=(ffmpeg)
           fi
@@ -99,6 +114,7 @@ jobs:
           path: |
             dist/MusicYoinker-*-x86_64.AppImage
             dist/MusicYoinker-*-x86_64.AppImage.sha256
+            dist/MusicYoinker-*-x86_64.AppImage.zsync
           retention-days: 14
 
       - name: Publish GitHub Release
@@ -111,3 +127,4 @@ jobs:
           files: |
             dist/MusicYoinker-*-x86_64.AppImage
             dist/MusicYoinker-*-x86_64.AppImage.sha256
+            dist/MusicYoinker-*-x86_64.AppImage.zsync
