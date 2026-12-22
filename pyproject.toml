@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musicyoinker"
+version = "0.1.0"
+description = "Native Linux desktop app to sync YouTube Music playlists to hardware MP3 players (Innioasis Y1)"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Smahylx" }]
+requires-python = ">=3.11"
+keywords = [
+    "youtube-music",
+    "yt-dlp",
+    "mp3-player",
+    "innioasis-y1",
+    "rockbox",
+    "playlist",
+    "m3u8",
+    "pyside6",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "PySide6>=6.6",
+    "Pillow>=10.0",
+    "mutagen>=1.47",
+]
+
+[project.urls]
+Homepage = "https://github.com/Smahylx/MusicYoinker"
+Repository = "https://github.com/Smahylx/MusicYoinker"
+Issues = "https://github.com/Smahylx/MusicYoinker/issues"
+
+[project.scripts]
+musicyoinker = "musicyoinker.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+musicyoinker = ["assets/musicyoinker.svg"]

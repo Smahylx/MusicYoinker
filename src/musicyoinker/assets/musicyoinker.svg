@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- Squircle background gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#131c31"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+
+    <!-- Subtle screen glow -->
+    <radialGradient id="screenGlow" cx="50%" cy="60%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="65%" stop-color="#6366f1" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#090f1d" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Player chassis gradient -->
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="45%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- Shared sleek light-slate gradient (click-wheel & minimal claw) -->
+    <linearGradient id="silverGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+
+    <!-- Vibrant music note gradient (coral -> amber) -->
+    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+
+    <!-- Soft drop shadow -->
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#020617" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Outer rounded squircle -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgGrad)" stroke="#334155" stroke-width="3"/>
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+
+  <!-- Innioasis Y1 click-wheel MP3 player body -->
+  <g filter="url(#dropShadow)">
+    <rect x="67" y="68" width="122" height="162" rx="21" fill="url(#bodyGrad)" stroke="#64748b" stroke-width="2.5"/>
+    <rect x="70" y="71" width="116" height="156" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5"/>
+  </g>
+
+  <!-- Screen bezel & display -->
+  <rect x="79" y="80" width="98" height="58" rx="8" fill="#090f1d" stroke="#1e293b" stroke-width="2"/>
+  <rect x="81" y="82" width="94" height="54" rx="6" fill="url(#screenGlow)"/>
+
+  <!-- Minimal portal slot line inside screen -->
+  <ellipse cx="128" cy="116" rx="18" ry="4" fill="#38bdf8" fill-opacity="0.32"/>
+
+  <!-- Click-wheel -->
+  <circle cx="128" cy="184" r="32" fill="url(#silverGrad)" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="128" cy="160" r="2.4" fill="#475569"/>
+  <circle cx="128" cy="208" r="2.4" fill="#475569"/>
+  <circle cx="104" cy="184" r="2.4" fill="#475569"/>
+  <circle cx="152" cy="184" r="2.4" fill="#475569"/>
+  <circle cx="128" cy="184" r="12.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+
+  <!-- Minimal sleek claw emerging from the screen -->
+  <g filter="url(#dropShadow)">
+    <!-- Slender vertical arm -->
+    <rect x="125" y="79" width="6" height="37" rx="3" fill="url(#silverGrad)"/>
+
+    <!-- Left minimal prong (wider open clearance around note) -->
+    <path d="M124 79 L94 66 C87 63 85 55 88 48 L96 34"
+          fill="none" stroke="url(#silverGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Right minimal prong (wider open clearance around note) -->
+    <path d="M132 79 L162 66 C169 63 171 55 168 48 L160 34"
+          fill="none" stroke="url(#silverGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Compact pivot hub -->
+    <circle cx="128" cy="80" r="7" fill="url(#silverGrad)"/>
+    <circle cx="128" cy="80" r="2.8" fill="#38bdf8"/>
+  </g>
+
+  <!-- Crisp beamed musical note centered cleanly inside the open claw -->
+  <g filter="url(#dropShadow)">
+    <path d="M121 25 L145 20 C147 19.6 148.5 21 148.5 23 L148.5 52 C148.5 56.8 144.2 60.6 138.8 60.6 C133.9 60.6 130 57.4 130 53.2 C130 49 133.9 45.8 138.8 45.8 C140.4 45.8 141.8 46.1 143 46.8 L143 31 L123.5 35.2 L123.5 57.2 C123.5 62 119.2 65.8 113.8 65.8 C108.9 65.8 105 62.6 105 58.4 C105 54.2 108.9 51 113.8 51 C115.4 51 116.8 51.3 118 52 L118 28.3 C118 26.6 119.3 25.3 121 25 Z"
+          fill="url(#noteGrad)"/>
+  </g>
+</svg>

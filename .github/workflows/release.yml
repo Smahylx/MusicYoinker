@@ -1,0 +1,118 @@
+name: Release AppImage
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag (e.g. v0.1.0). Leave empty to build and upload as a workflow artifact only."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-appimage:
+    name: Build Linux AppImage (x86_64)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build and Qt6 runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl \
+            desktop-file-utils \
+            ffmpeg \
+            libdbus-1-3 \
+            libegl1 \
+            libfontconfig1 \
+            libgl1 \
+            libxcb-cursor0 \
+            libxkbcommon0
+
+      - name: Install MusicYoinker and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pyinstaller
+
+      - name: Run test suite before packaging
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m unittest discover -s tests -v
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            VERSION="${RELEASE_TAG#v}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            RELEASE_TAG="${INPUT_TAG}"
+            VERSION="${RELEASE_TAG#v}"
+          else
+            RELEASE_TAG=""
+            VERSION="$(python -c 'from musicyoinker import __version__; print(__version__)')"
+          fi
+          echo "release_tag=${RELEASE_TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "Building version=${VERSION} (release_tag=${RELEASE_TAG:-none})"
+
+      - name: Download appimagetool
+        run: |
+          curl -fsSL -o "${PWD}/appimagetool" \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x "${PWD}/appimagetool"
+
+      - name: Build AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          ARCH: x86_64
+          VERSION: ${{ steps.meta.outputs.version }}
+          APPIMAGETOOL: ${{ github.workspace }}/appimagetool
+        run: ./scripts/build_appimage.sh
+
+      - name: Smoke-test built AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          QT_QPA_PLATFORM: offscreen
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          "./MusicYoinker-${VERSION}-x86_64.AppImage" --version
+          sha256sum -c "MusicYoinker-${VERSION}-x86_64.AppImage.sha256"
+        working-directory: dist
+
+      - name: Upload AppImage build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicYoinker-${{ steps.meta.outputs.version }}-x86_64-AppImage
+          path: |
+            dist/MusicYoinker-*-x86_64.AppImage
+            dist/MusicYoinker-*-x86_64.AppImage.sha256
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.release_tag }}
+          name: MusicYoinker ${{ steps.meta.outputs.release_tag }}
+          generate_release_notes: true
+          files: |
+            dist/MusicYoinker-*-x86_64.AppImage
+            dist/MusicYoinker-*-x86_64.AppImage.sha256
