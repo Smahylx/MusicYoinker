@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "musicyoinker"
-version = "0.1.0"
+version = "0.1.1"
 description = "Native Linux desktop app to sync YouTube Music playlists to hardware MP3 players (Innioasis Y1)"
 readme = "README.md"
 license = "GPL-3.0-or-later"

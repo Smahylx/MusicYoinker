@@ -77,7 +77,7 @@ class SettingsDialog(QDialog):
         self._apply_binary_labels(self.binary_inventory)
 
     def _build_audio_cover_group(self) -> QGroupBox:
-        group = QGroupBox("Audio & Cover Art")
+        group = QGroupBox("Audio && Cover Art")
         form = QFormLayout(group)
 
         cover_row = QHBoxLayout()

@@ -15,7 +15,7 @@ APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
 
 if [[ -z "${VERSION:-}" ]]; then
     VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "${ROOT_DIR}/src/musicyoinker/__init__.py" | head -n 1)"
-    VERSION="${VERSION:-0.1.0}"
+    VERSION="${VERSION:-0.1.1}"
 fi
 
 command -v pyinstaller >/dev/null 2>&1 || {

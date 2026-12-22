@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QColor, QIcon, QPalette
 from PySide6.QtWidgets import QApplication
 
 from musicyoinker import __app_id__, __app_name__, __version__
@@ -24,6 +24,167 @@ def get_app_icon_path() -> Path:
         if frozen_path.is_file():
             return frozen_path
     return Path(__file__).resolve().parent / "assets" / "musicyoinker.svg"
+
+
+def _build_fallback_stylesheet(palette: QPalette) -> str:
+    """Build a modern, Breeze-inspired palette-aware QSS for environments falling back to Qt Fusion."""
+    win = palette.color(QPalette.ColorRole.Window)
+    base = palette.color(QPalette.ColorRole.Base)
+    alt_base = palette.color(QPalette.ColorRole.AlternateBase)
+    btn = palette.color(QPalette.ColorRole.Button)
+    text = palette.color(QPalette.ColorRole.WindowText)
+    btn_text = palette.color(QPalette.ColorRole.ButtonText)
+    highlight = palette.color(QPalette.ColorRole.Highlight)
+    hl_text = palette.color(QPalette.ColorRole.HighlightedText)
+
+    is_dark = win.lightness() < 128
+
+    def _rgba(color: QColor, alpha: float) -> str:
+        return f"rgba({color.red()}, {color.green()}, {color.blue()}, {alpha:.2f})"
+
+    border = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.16)
+    border_strong = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.28)
+    btn_bg = btn.lighter(118).name() if is_dark else btn.name()
+    btn_hover = btn.lighter(132).name() if is_dark else btn.darker(106).name()
+    btn_pressed = btn.darker(110).name() if is_dark else btn.darker(114).name()
+    btn_disabled_bg = _rgba(btn, 0.45)
+    disabled_text = _rgba(text, 0.45)
+    header_bg = win.lighter(122).name() if is_dark else win.darker(106).name()
+    track_bg = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.14)
+    scroll_handle = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.25)
+    scroll_hover = _rgba(QColor(255, 255, 255) if is_dark else QColor(0, 0, 0), 0.40)
+
+    return f"""
+QGroupBox {{
+    border: 1px solid {border};
+    border-radius: 6px;
+    margin-top: 2px;
+    padding: 24px 8px 8px 8px;
+}}
+QGroupBox::title {{
+    subcontrol-origin: padding;
+    subcontrol-position: top center;
+    padding: 4px 8px;
+    color: {text.name()};
+}}
+QPushButton {{
+    background-color: {btn_bg};
+    color: {btn_text.name()};
+    border: 1px solid {border_strong};
+    border-radius: 5px;
+    padding: 5px 12px;
+    min-height: 18px;
+}}
+QPushButton:hover {{
+    background-color: {btn_hover};
+    border-color: {highlight.name()};
+}}
+QPushButton:pressed {{
+    background-color: {btn_pressed};
+}}
+QPushButton:disabled {{
+    background-color: {btn_disabled_bg};
+    color: {disabled_text};
+    border-color: {border};
+}}
+QLineEdit, QComboBox, QSpinBox {{
+    background-color: {base.name()};
+    color: {text.name()};
+    border: 1px solid {border_strong};
+    border-radius: 5px;
+    padding: 4px 8px;
+    min-height: 18px;
+}}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{
+    border-color: {highlight.name()};
+}}
+QComboBox::drop-down {{
+    border: none;
+    width: 22px;
+}}
+QTreeView, QTreeWidget, QPlainTextEdit {{
+    background-color: {base.name()};
+    alternate-background-color: {alt_base.name()};
+    color: {text.name()};
+    border: 1px solid {border};
+    border-radius: 5px;
+    selection-background-color: {highlight.name()};
+    selection-color: {hl_text.name()};
+}}
+QHeaderView::section {{
+    background-color: {header_bg};
+    color: {text.name()};
+    border: none;
+    border-right: 1px solid {border};
+    border-bottom: 1px solid {border};
+    padding: 5px 8px;
+}}
+QProgressBar {{
+    border: 1px solid {border};
+    border-radius: 5px;
+    background-color: {track_bg};
+    color: {text.name()};
+    min-height: 16px;
+    max-height: 16px;
+    text-align: center;
+}}
+QProgressBar::chunk {{
+    border-radius: 4px;
+    background-color: {highlight.name()};
+}}
+QFrame[frameShape="6"] {{
+    border: 1px solid {border};
+    border-radius: 6px;
+    background-color: {header_bg};
+}}
+QSplitter::handle {{
+    background-color: transparent;
+    width: 6px;
+}}
+QTabWidget::pane {{
+    border: 1px solid {border};
+    border-radius: 5px;
+    top: -1px;
+}}
+QTabBar::tab {{
+    background-color: {win.name()};
+    color: {text.name()};
+    border: 1px solid {border};
+    border-bottom: none;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    padding: 5px 12px;
+    margin-right: 2px;
+}}
+QTabBar::tab:selected {{
+    background-color: {header_bg};
+    border-color: {border_strong};
+}}
+QScrollBar:vertical {{
+    background: transparent;
+    width: 10px;
+    margin: 2px;
+}}
+QScrollBar::handle:vertical {{
+    background: {scroll_handle};
+    border-radius: 4px;
+    min-height: 24px;
+}}
+QScrollBar::handle:vertical:hover {{
+    background: {scroll_hover};
+}}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+    height: 0px;
+}}
+"""
+
+
+def apply_fallback_style_if_needed(app: QApplication) -> None:
+    """Apply a clean Breeze-inspired stylesheet when Qt falls back to Fusion (e.g. inside AppImage)."""
+    style_name = app.style().objectName().lower()
+    if style_name in ("fusion", "windows"):
+        app.setStyleSheet(_build_fallback_stylesheet(app.palette()))
+        logger.debug("Applied palette-aware fallback stylesheet over '%s' style", style_name)
 
 
 def configure_logging(debug: bool = False) -> None:
@@ -64,6 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationDisplayName(__app_name__)
     app.setApplicationVersion(__version__)
     app.setDesktopFileName(__app_id__)
+    apply_fallback_style_if_needed(app)
 
     icon_path = get_app_icon_path()
     if icon_path.is_file():

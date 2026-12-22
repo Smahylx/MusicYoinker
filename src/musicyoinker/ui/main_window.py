@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.main_splitter, stretch=1)
 
         # --- Bottom Status & Log Bar ---
-        bottom_group = QGroupBox("Status & Sync Log")
+        bottom_group = QGroupBox("Status && Sync Log")
         bottom_layout = QVBoxLayout(bottom_group)
 
         status_row = QHBoxLayout()
